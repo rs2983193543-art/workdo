@@ -1,0 +1,63 @@
+{
+  "expo": {
+    "name": "WORKDO",
+    "slug": "workdo",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "workdo",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "backgroundColor": "#FAF7F2"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "in.workdo.app",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "WORKDO uses your location to match nearby service professionals and show live arrival tracking.",
+        "NSMicrophoneUsageDescription": "WORKDO lets you record up to 15-second voice descriptions of your service problem.",
+        "NSCameraUsageDescription": "WORKDO lets you attach photos of the issue or completed work."
+      }
+    },
+    "android": {
+      "package": "in.workdo.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#D96B43"
+      },
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "RECORD_AUDIO",
+        "CAMERA",
+        "READ_MEDIA_IMAGES"
+      ]
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow WORKDO to find nearby verified professionals and track active bookings."
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Allow WORKDO to record 15-second problem description voice notes."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow WORKDO to attach problem, completion, and KYC verification photos."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}

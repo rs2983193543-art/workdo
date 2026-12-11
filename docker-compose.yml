@@ -1,0 +1,65 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: workdo-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-workdo_db}
+      MYSQL_USER: ${MYSQL_USER:-workdo_user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-workdo_pass_change_me}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-workdo_root_change_me}
+    ports:
+      - "3306:3306"
+    volumes:
+      - workdo_mysql_data:/var/lib/mysql
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-workdo_root_change_me}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: workdo-backend
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      DEBUG: ${DEBUG:-true}
+      DATABASE_URL: mysql+pymysql://${MYSQL_USER:-workdo_user}:${MYSQL_PASSWORD:-workdo_pass_change_me}@mysql:3306/${MYSQL_DATABASE:-workdo_db}?charset=utf8mb4
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-dev-workdo-jwt-secret-change-in-production-32chars}
+      JWT_REFRESH_SECRET_KEY: ${JWT_REFRESH_SECRET_KEY:-dev-workdo-refresh-secret-change-in-production-32}
+      PIN_ENCRYPTION_KEY: ${PIN_ENCRYPTION_KEY:-dev-workdo-pin-encryption-key-32-chars}
+      CORS_ORIGINS: http://localhost:5173,http://localhost:8081,http://localhost:19006,http://localhost:3000
+      PAYMENT_SANDBOX_MODE: ${PAYMENT_SANDBOX_MODE:-true}
+      RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
+      RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-}
+      RAZORPAY_WEBHOOK_SECRET: ${RAZORPAY_WEBHOOK_SECRET:-}
+      STORAGE_BACKEND: ${STORAGE_BACKEND:-local}
+      LOCAL_UPLOAD_DIR: /app/uploads
+    ports:
+      - "8000:8000"
+    volumes:
+      - workdo_uploads:/app/uploads
+
+  admin:
+    build:
+      context: ./admin
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: http://localhost:8000/api/v1
+    container_name: workdo-admin
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "5173:80"
+
+volumes:
+  workdo_mysql_data:
+  workdo_uploads:
